@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # The Database
+  db:
+    build: .  # Builds the Dockerfile in this directory for demo purpose only
+    container_name: rec_engine_db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: rec_engine
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-extensions.sql:/docker-entrypoint-initdb.d/init-extensions.sql
+      - ./schema.sql:/docker-entrypoint-initdb.d/02-schema.sql
+
+  # The GUI  for demo purpose only
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: rec_engine_gui
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: root
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
